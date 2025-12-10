@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pencarian Outlet BoyDelivery</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef2f3; padding: 20px; }
+    .box { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 0 10px #0002; }
+    input, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+    button { background: #007bff; color: white; font-weight: bold; cursor: pointer; }
+    .outlet-card { background: #f0f6ff; padding: 12px; border-radius: 8px; margin-top: 10px; }
+    a { color: #007bff; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Admin Input Outlet</h2>
+    <input id="nama" placeholder="Nama Outlet">
+    <input id="wa" placeholder="Nomor WhatsApp (62...)" />
+    <input id="map" placeholder="Link Google Maps" />
+    <button onclick="tambah()">Simpan Outlet</button>
+
+    <hr />
+
+    <h2>Cari Outlet</h2>
+    <input id="search" placeholder="Cari nama outlet..." oninput="cari()">
+
+    <div id="hasil"></div>
+  </div>
+
+<script>
+let outlets = JSON.parse(localStorage.getItem("data_outlet_boy")) || [];
+
+function simpanLS(){ localStorage.setItem("data_outlet_boy", JSON.stringify(outlets)); }
+
+function tambah(){
+  let nama = document.getElementById('nama').value;
+  let wa = document.getElementById('wa').value;
+  let map = document.getElementById('map').value;
+
+  if(!nama || !wa || !map) { alert('Semua kolom wajib diisi'); return; }
+
+  outlets.push({ nama, wa, map });
+  simpanLS();
+
+  alert('Outlet berhasil disimpan');
+  document.getElementById('nama').value = '';
+  document.getElementById('wa').value = '';
+  document.getElementById('map').value = '';
+}
+
+function cari(){
+  let q = document.getElementById('search').value.toLowerCase();
+  let box = document.getElementById('hasil');
+  box.innerHTML = '';
+
+  outlets.filter(o => o.nama.toLowerCase().includes(q)).forEach(o =>{
+    box.innerHTML += `
+      <div class='outlet-card'>
+        <b>${o.nama}</b><br>
+        WA: <a href='https://wa.me/${o.wa}' target='_blank'>${o.wa}</a><br>
+        <a href='${o.map}' target='_blank'>Lihat Map</a>
+      </div>
+    `;
+  });
+}
+</script>
+</body>
+</html>
